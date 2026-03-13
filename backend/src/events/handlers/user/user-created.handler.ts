@@ -11,6 +11,10 @@ export class UserCreatedEventHandler extends BaseEventHandler<UserCreatedEvent> 
   
   static readonly eventName = 'user.created';
 
+  // NOTIFICATION_REVIEW [HIGH|Bug]: `params` is required (not optional), but EventsEmitter
+  // instantiates handlers with `new HandlerClass()` — no arguments. This will throw a TypeError:
+  // "Cannot read properties of undefined (reading 'userOnboardingWorkflow')".
+  // Fix: change signature to `constructor(params: UserCreatedEventHandlerParams = {})`.
   constructor(params: UserCreatedEventHandlerParams) {
     super();
     this.userOnboardingWorkflow = params.userOnboardingWorkflow ?? new UserOnboardingWorkflowDefinition();

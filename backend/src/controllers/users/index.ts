@@ -39,6 +39,9 @@ export class UsersController {
     }
   }
 
+  // NOTIFICATION_REVIEW [Medium|Scalability]: Returns all users with no pagination (limit/offset).
+  // As the user base grows, this will degrade response times and memory usage. Add pagination
+  // parameters (e.g., `?page=1&limit=20`) and pass them through to `userQueries.findAll()`.
   /**
    * GET /api/users
    * List all users (uses queries for fast reads)

@@ -3,62 +3,64 @@ import { getBoolean, getNumber, getString, required } from '$envs/utils';
 describe('envs/utils', () => {
   describe('getBoolean', () => {
     it('should return true when value is "true"', () => {
-      // TODO: Implement this test
+      expect(getBoolean('true', false)).toBe(true);
     });
 
     it('should return true when value is "1"', () => {
-      // TODO: Implement this test
+      expect(getBoolean('1', false)).toBe(true);
     });
 
     it('should return false when value is "false"', () => {
-      // TODO: Implement this test
+      expect(getBoolean('false', true)).toBe(false);
     });
 
     it('should return defaultValue when value is undefined', () => {
-      // TODO: Implement this test
+      expect(getBoolean(undefined, true)).toBe(true);
+      expect(getBoolean(undefined, false)).toBe(false);
     });
   });
 
   describe('getNumber', () => {
     it('should parse and return a valid number', () => {
-      // TODO: Implement this test
+      expect(getNumber('42', 0)).toBe(42);
     });
 
     it('should return defaultValue when value is undefined', () => {
-      // TODO: Implement this test
+      expect(getNumber(undefined, 99)).toBe(99);
     });
 
     it('should return defaultValue when value is not a valid number', () => {
-      // TODO: Implement this test
+      expect(getNumber('abc', 10)).toBe(10);
     });
   });
 
   describe('getString', () => {
     it('should return the value when provided', () => {
-      // TODO: Implement this test
+      expect(getString('hello', 'default')).toBe('hello');
     });
 
     it('should return defaultValue when value is undefined', () => {
-      // TODO: Implement this test
+      expect(getString(undefined, 'fallback')).toBe('fallback');
     });
 
     it('should return defaultValue when value is empty string', () => {
-      // TODO: Implement this test
+      expect(getString('', 'fallback')).toBe('fallback');
     });
   });
 
   describe('required', () => {
     it('should return the value when provided', () => {
-      // TODO: Implement this test
+      expect(required('some-value', 'MY_VAR')).toBe('some-value');
     });
 
     it('should throw an error when value is undefined', () => {
-      // TODO: Implement this test
-      // Hint: Use expect(() => required(undefined, 'VAR_NAME')).toThrow()
+      expect(() => required(undefined, 'MY_VAR')).toThrow();
     });
 
     it('should throw an error with the variable name in the message', () => {
-      // TODO: Implement this test
+      expect(() => required(undefined, 'DATABASE_URL')).toThrow(
+        'Environment variable DATABASE_URL is required',
+      );
     });
   });
 });

@@ -1,6 +1,9 @@
 version: '3.1'
 name: wt-hiring-task
 services:
+  # NOTIFICATION_REVIEW [HIGH|Security]: Hardcoded database credentials in docker-compose. While
+  # acceptable for local dev, these should be sourced from a `.env` file to establish the habit
+  # and prevent accidental reuse of default credentials in staging/production.
   # Main application database
   postgres:
     image: postgres:14

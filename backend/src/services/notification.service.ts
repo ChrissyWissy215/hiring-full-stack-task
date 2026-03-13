@@ -1,4 +1,5 @@
 import { prisma } from '$prisma/client';
+import { NotFoundError, ForbiddenError } from '$utils/errors';
 
 export type NotificationServiceSendParams = {
   userId: string;
@@ -7,6 +8,9 @@ export type NotificationServiceSendParams = {
 };
 
 export class NotificationService {
+  // NOTIFICATION_REVIEW [Medium|Code Quality]: MAX_RETRIES and RETRY_DELAY are declared but never
+  // used — the retry logic was never implemented. Either implement retry with exponential backoff
+  // or remove the dead constants to avoid misleading future developers.
   async send(data: NotificationServiceSendParams) {
     const MAX_RETRIES = 3;
     const RETRY_DELAY = 1000;
@@ -31,17 +35,42 @@ export class NotificationService {
     }
   }
 
-  async markAsRead(notificationId: string) {
+  async getForUser(params: { userId: string; page: number; pageSize: number }) {
+    const { userId, page, pageSize } = params;
+    const [notifications, total] = await Promise.all([
+      prisma.notification.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      prisma.notification.count({ where: { userId } }),
+    ]);
+    return { notifications, total, page, pageSize };
+  }
+
+  async markAsRead(notificationId: string, userId: string) {
     const notification = await prisma.notification.findUnique({
       where: { id: notificationId },
     });
 
     if (!notification) {
-      throw new Error('Notification not found');
+      throw new NotFoundError('Notification not found');
+    }
+
+    if (notification.userId !== userId) {
+      throw new ForbiddenError();
     }
 
     return prisma.notification.update({
       where: { id: notificationId },
+      data: { readAt: new Date() },
+    });
+  }
+
+  async markAllAsRead(userId: string) {
+    return prisma.notification.updateMany({
+      where: { userId, readAt: null },
       data: { readAt: new Date() },
     });
   }

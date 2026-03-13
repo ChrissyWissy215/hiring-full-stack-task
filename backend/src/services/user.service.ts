@@ -63,6 +63,10 @@ export class UserService {
       throw new NotFoundError('User not found');
     }
 
+    // NOTIFICATION_REVIEW [HIGH|Bug/Security]: Uses the original `data` object instead of
+    // `validatedData.data`. Zod's safeParse strips unknown fields, but since the raw input is
+    // forwarded, any extra properties in the request body bypass validation and reach the
+    // repository. Replace `data` with `validatedData.data` here.
     // Update user
     const updated = await this.repository.update(userId, data);
 
@@ -91,6 +95,8 @@ export class UserService {
       throw new ConflictError('User with this email already exists');
     }
 
+    // NOTIFICATION_REVIEW [HIGH|Bug/Security]: Same issue as `update` — uses raw `data` instead
+    // of `validatedData.data`, allowing unvalidated extra fields to pass through to the repository.
     // Create user entity
     const user = await this.repository.create(data);
 

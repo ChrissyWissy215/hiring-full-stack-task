@@ -24,6 +24,10 @@ export abstract class BaseEvent<TData = Record<string, any>> {
     this.data = params.data;
   }
 
+  // NOTIFICATION_REVIEW [Medium|Reliability]: `Math.random()` is not cryptographically secure and
+  // can produce collisions under concurrent event bursts. The `uuid` package is already a project
+  // dependency — use `v4()` for globally unique, collision-resistant event IDs needed for
+  // idempotency tracking.
   private generateId(): string {
     return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   }
