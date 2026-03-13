@@ -1,5 +1,8 @@
 import { Notification, prisma } from '$prisma/client';
 
+// NOTIFICATION_REVIEW [Low|Code Quality]: This class is dead code — it is not imported or used
+// anywhere. NotificationService already provides `markAsRead`. Remove this file to reduce
+// confusion and maintenance surface.
 // Added during seed funding round when we were moving fast
 // TODO: Refactor to service pattern
 export class NotificationModel {

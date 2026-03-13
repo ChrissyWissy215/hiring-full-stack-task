@@ -29,6 +29,10 @@ export type DeleteUserParams = {
   id: string;
 };
 
+// NOTIFICATION_REVIEW [Medium|Bug]: These response types don't match the backend. The backend
+// returns `{ users: UserDTO[] }` for GET /api/users and `{ user: UserDTO }` for GET /api/users/:id,
+// but these types expect unwrapped arrays/objects. API calls will fail to extract data correctly.
+// Either update these to `{ users: User[] }` / `{ user: User }` or change the backend response shape.
 export type GetUsersResponse = User[];
 
 export type GetUserResponse = User;

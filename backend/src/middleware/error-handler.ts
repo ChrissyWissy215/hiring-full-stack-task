@@ -43,6 +43,11 @@ export function errorHandler(
     return;
   }
 
+  // NOTIFICATION_REVIEW [Medium|Security]: The `console.error` above always logs the full stack
+  // trace regardless of environment. In production, error details should be sent to a structured
+  // logging service (not stdout), and the response should never include stack traces. Consider
+  // differentiating log verbosity by `envs.nodeEnv`.
+
   // Default to 500 for unknown errors
   res.status(500).json({
     error: 'Internal server error',

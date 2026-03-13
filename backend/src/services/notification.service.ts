@@ -7,6 +7,9 @@ export type NotificationServiceSendParams = {
 };
 
 export class NotificationService {
+  // NOTIFICATION_REVIEW [Medium|Code Quality]: MAX_RETRIES and RETRY_DELAY are declared but never
+  // used — the retry logic was never implemented. Either implement retry with exponential backoff
+  // or remove the dead constants to avoid misleading future developers.
   async send(data: NotificationServiceSendParams) {
     const MAX_RETRIES = 3;
     const RETRY_DELAY = 1000;

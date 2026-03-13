@@ -8,6 +8,9 @@ import type { Worker } from '@temporalio/worker';
 
 const eventsDiscoveryService = EventsDiscoveryService.getInstance();
 
+// NOTIFICATION_REVIEW [Low|Bug]: `temporalWorker` is declared but never assigned. The
+// `runWorker()` call is fire-and-forget; its return value is never captured into this variable.
+// As a result, the shutdown handler's `temporalWorker.shutdown()` will never execute.
 let temporalWorker: Worker | null = null;
 let server: Server | null = null;
 
@@ -54,6 +57,10 @@ async function shutdown(signal: string) {
     console.log('🛑 Stopping Temporal worker...');
     temporalWorker.shutdown();
   }
+
+  // NOTIFICATION_REVIEW [Low|Resource Leak]: Shutdown does not call `prisma.$disconnect()`.
+  // Open database connections will linger until the process exits, which can cause issues with
+  // connection pool limits during rolling deploys.
 
   // Exit after cleanup
   setTimeout(() => {

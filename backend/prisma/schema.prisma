@@ -18,6 +18,9 @@ model User {
   notifications       Notification[]
   notificationDigests NotificationDigest[]
 
+  // NOTIFICATION_REVIEW [Low|Performance]: The `email` field already has `@unique`, which creates
+  // a unique index. This explicit `@@index([email])` creates a redundant non-unique index that
+  // wastes storage and slows writes with no query benefit. Remove it.
   @@index([email])
 }
 
@@ -25,10 +28,20 @@ model Notification {
   id        String    @id @default(cuid())
   userId    String
   message   String
+  // NOTIFICATION_REVIEW [Medium|Data Integrity]: `type` is a free-form String. Allowed values
+  // (user_created, user_updated, etc.) are only documented in the seed file. Use a Prisma enum
+  // or application-level validation to prevent invalid notification types from being persisted.
   type      String
   readAt    DateTime?
+  // NOTIFICATION_REVIEW [Medium|Schema]: Missing `updatedAt` field. The NotificationEntity class
+  // expects an `updatedAt` property (inherited from BaseEntity), which will silently default to
+  // the current date when constructing entities from query results. Add `updatedAt DateTime @updatedAt`
+  // if entity mapping is intended, or update the entity to not require it.
   createdAt DateTime  @default(now())
 
+  // NOTIFICATION_REVIEW [HIGH|Bug]: No `onDelete: Cascade` on this relation. Deleting a User who
+  // has notifications will throw a foreign-key constraint violation. Either add
+  // `@relation(..., onDelete: Cascade)` or delete notifications before users in the service layer.
   user User @relation(fields: [userId], references: [id])
 }
 

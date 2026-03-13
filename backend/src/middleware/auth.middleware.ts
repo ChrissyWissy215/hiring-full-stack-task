@@ -1,4 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
+// NOTIFICATION_REVIEW [URGENT|Performance]: Creates a separate PrismaClient instance instead of using
+// the shared singleton from '$prisma/client'. Each PrismaClient maintains its own connection pool,
+// so this middleware allocates an entirely redundant pool that runs on every authenticated request.
+// Replace with: `import { prisma } from '$prisma/client';`
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -36,6 +40,9 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
       select: { id: true },
     });
 
+    // NOTIFICATION_REVIEW [Medium|Security]: Returning a 404 with the user ID in the message
+    // enables user-ID enumeration. Return a generic 401 Unauthorized instead to avoid leaking
+    // which IDs are valid.
     if (!user) {
       return res.status(404).json({
         error: 'Not Found',

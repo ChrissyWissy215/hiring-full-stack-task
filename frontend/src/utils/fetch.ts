@@ -92,6 +92,13 @@ class Fetch {
   delete = <TData = any>(url: string, requestConfig: AxiosRequestConfig = {}) =>
     this.request<TData>('delete', url, requestConfig);
 
+  // NOTIFICATION_REVIEW [HIGH|Security]: The user ID is read from a client-side env variable
+  // (`VITE_CURRENT_USER_ID`) and sent as a header on every request. Any user can impersonate
+  // any other user by changing this value. This is fine for a dev demo, but must be replaced
+  // with a proper auth token (JWT, session cookie, etc.) before production.
+  // NOTIFICATION_REVIEW [Low|Code Quality]: The `Referrer` header is manually set here, but
+  // browsers already send a `Referer` header automatically. This custom header uses a non-standard
+  // spelling and leaks the current page URL to the API unnecessarily.
   static constructHeaders = (requestConfig: AxiosRequestConfig = {}) => {
     const result: Record<string, string> = {
       'X-Timezone': dayjs.tz.guess(),

@@ -14,6 +14,10 @@ export class TemporalConnector {
   private client: Client | null = null;
   private connection: Connection | null = null;
 
+  // NOTIFICATION_REVIEW [Medium|Bug]: The constructor calls async `connect()` without awaiting.
+  // Constructors cannot be async, so the connection promise is fire-and-forget. If `getClient()`
+  // is called before the connection resolves, `this.client` will still be null, triggering a
+  // redundant second connection attempt. Use a lazy-init pattern or a static async factory method.
   private constructor() {
     this.connect();
   }

@@ -33,6 +33,10 @@ export class EventsDiscoveryService {
 
       if (stat.isDirectory()) {
         this.scanForHandlers(filePath, handlers);
+      // NOTIFICATION_REVIEW [HIGH|Bug]: Scans for `.handler.ts` extensions, but after the
+      // TypeScript build step (`tsc` or `swc`), compiled files in `dist/` have `.handler.js`
+      // extensions. This means zero handlers will be discovered in production. Use a regex
+      // that matches both extensions: `file.match(/\.handler\.(ts|js)$/)`.
       } else if (
         file.endsWith('.handler.ts') &&
         file !== 'base.handler.ts'
@@ -60,6 +64,8 @@ export class EventsDiscoveryService {
 
       if (stat.isDirectory()) {
         this.scanForEvents(filePath, events);
+      // NOTIFICATION_REVIEW [HIGH|Bug]: Same `.ts`-only extension issue as the handler scanner
+      // above — will fail to discover event classes in production builds. Match both `.ts` and `.js`.
       } else if (
         file.endsWith('.event.ts') &&
         file !== 'base.event.ts'

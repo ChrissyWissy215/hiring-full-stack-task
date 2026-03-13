@@ -16,7 +16,10 @@ app.use(express.urlencoded({ extended: true }));
 // in places where the client doesn't support it
 app.use(methodOverride());
 
-// Enable CORS - Cross Origin Resource Sharing
+// NOTIFICATION_REVIEW [URGENT|Security]: `origin: true` reflects the request's Origin header back,
+// allowing ANY origin to make credentialed requests. This effectively disables CORS protection.
+// Replace with an explicit allowlist of trusted origins (e.g., `origin: ['http://localhost:3002']`),
+// or use an env-driven configuration for different environments.
 app.use(cors({
   origin: true,
   credentials: true,
@@ -27,6 +30,10 @@ app.use(cookieParser());
 
 // Authentication middleware (applies to all /api routes)
 app.use('/api', authMiddleware);
+
+// NOTIFICATION_REVIEW [HIGH|Security]: No rate-limiting middleware is applied. All API routes
+// are vulnerable to brute-force and denial-of-service attacks. Consider adding `express-rate-limit`
+// with appropriate thresholds per endpoint.
 
 // Routes
 app.use('/api', routes);

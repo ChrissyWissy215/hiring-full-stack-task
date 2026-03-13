@@ -62,6 +62,11 @@ export class EventsEmitter {
           timestamp: new Date(parsed.timestamp),
         });
 
+        // NOTIFICATION_REVIEW [HIGH|Bug]: Handler is instantiated with no arguments, but
+        // UserCreatedEventHandler's constructor requires a `params` object. This causes a
+        // TypeError (`Cannot read properties of undefined`) at runtime when a user.created event
+        // fires. Either make the handler constructor params optional (with defaults) or pass
+        // a dependency-injection container here.
         // Execute handler async (non-blocking) with typed event
         const handler = new HandlerClass();
         await handler.handle(event);
