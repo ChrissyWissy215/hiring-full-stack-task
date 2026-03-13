@@ -29,7 +29,7 @@ async function main() {
       email: 'alice@example.com',
       firstName: 'Alice',
       lastName: 'Johnson',
-      notificationCount: 5,
+      notificationCount: 100,
     },
     {
       email: 'bob@example.com',
